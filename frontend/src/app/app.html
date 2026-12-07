@@ -1,0 +1,27 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">W</span>
+      <span><strong>Warehouse</strong><small>Inventory system</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav>
+      @for (item of navigation; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+          [attr.aria-label]="item.label" [title]="item.label">
+          <span class="nav-icon">{{ item.icon }}</span>{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <span>Inventory workspace</span>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Operations <span>/</span> Inventory</div>
+      <div class="user-pill"><span class="avatar">IC</span><span>Inventory control</span></div>
+    </header>
+    <section class="page-content"><router-outlet /></section>
+  </main>
+</div>

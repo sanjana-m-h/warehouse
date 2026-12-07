@@ -1,0 +1,174 @@
+{
+  "info": {
+    "_postman_id": "b6714ec1-f9f6-4b9d-aee2-6af462cc3291",
+    "name": "Warehouse Inventory API",
+    "description": "End-to-end CRUD and stock movement checks. Run in order after the API and MySQL are started; final requests clean up the test records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "itemId", "value": "" },
+    { "key": "warehouseId", "value": "" },
+    { "key": "destinationWarehouseId", "value": "" },
+    { "key": "receiptId", "value": "" },
+    { "key": "issueId", "value": "" },
+    { "key": "transferId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Create item",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created item', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('itemId', pm.response.json().itemId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"itemCode\":\"DEMO-ITEM-01\",\"itemName\":\"Demo fastener\",\"category\":\"Hardware\",\"unit\":\"pcs\",\"reorderLevel\":10,\"active\":true}" }, "url": "{{baseUrl}}/api/items" }
+        },
+        { "name": "List items", "request": { "method": "GET", "url": "{{baseUrl}}/api/items" } },
+        { "name": "Read created item", "request": { "method": "GET", "url": "{{baseUrl}}/api/items/{{itemId}}" } },
+        {
+          "name": "Update item",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"itemCode\":\"DEMO-ITEM-01\",\"itemName\":\"Demo fastener updated\",\"category\":\"Hardware\",\"unit\":\"pcs\",\"reorderLevel\":12,\"active\":true}" }, "url": "{{baseUrl}}/api/items/{{itemId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Warehouses",
+      "item": [
+        {
+          "name": "Create warehouse",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created warehouse', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('warehouseId', pm.response.json().warehouseId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"warehouseCode\":\"DEMO-WH-01\",\"warehouseName\":\"Demo warehouse\",\"city\":\"Chennai\",\"active\":true}" }, "url": "{{baseUrl}}/api/warehouses" }
+        },
+        {
+          "name": "Create destination warehouse",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created destination warehouse', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('destinationWarehouseId', pm.response.json().warehouseId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"warehouseCode\":\"DEMO-WH-02\",\"warehouseName\":\"Demo destination\",\"city\":\"Coimbatore\",\"active\":true}" }, "url": "{{baseUrl}}/api/warehouses" }
+        },
+        { "name": "List warehouses", "request": { "method": "GET", "url": "{{baseUrl}}/api/warehouses" } },
+        { "name": "Read created warehouse", "request": { "method": "GET", "url": "{{baseUrl}}/api/warehouses/{{warehouseId}}" } },
+        {
+          "name": "Update warehouse",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"warehouseCode\":\"DEMO-WH-01\",\"warehouseName\":\"Demo warehouse updated\",\"city\":\"Chennai\",\"active\":true}" }, "url": "{{baseUrl}}/api/warehouses/{{warehouseId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Stock movements",
+      "item": [
+        {
+          "name": "Create receipt - 100 pcs",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created receipt', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('receiptId', pm.response.json().receiptId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"receiptNumber\":\"DEMO-GRN-01\",\"itemId\":{{itemId}},\"warehouseId\":{{warehouseId}},\"receiptDate\":\"2026-01-15\",\"quantity\":100,\"referenceNumber\":\"DEMO-PO-01\",\"remarks\":\"Postman workflow test\"}" }, "url": "{{baseUrl}}/api/stock-receipts" }
+        },
+        { "name": "Read created receipt", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-receipts/{{receiptId}}" } },
+        {
+          "name": "Update receipt to 101 pcs",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"receiptNumber\":\"DEMO-GRN-01\",\"itemId\":{{itemId}},\"warehouseId\":{{warehouseId}},\"receiptDate\":\"2026-01-15\",\"quantity\":101,\"referenceNumber\":\"DEMO-PO-01\",\"remarks\":\"Updated workflow test\"}" }, "url": "{{baseUrl}}/api/stock-receipts/{{receiptId}}" }
+        },
+        {
+          "name": "Create issue - 1 pc",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created issue', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('issueId', pm.response.json().issueId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"issueNumber\":\"DEMO-ISS-01\",\"itemId\":{{itemId}},\"warehouseId\":{{warehouseId}},\"issueDate\":\"2026-01-15\",\"quantity\":1,\"issuedTo\":\"Maintenance\",\"purpose\":\"Demo issue\"}" }, "url": "{{baseUrl}}/api/stock-issues" }
+        },
+        { "name": "Read created issue", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-issues/{{issueId}}" } },
+        {
+          "name": "Update issue to 2 pcs",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"issueNumber\":\"DEMO-ISS-01\",\"itemId\":{{itemId}},\"warehouseId\":{{warehouseId}},\"issueDate\":\"2026-01-15\",\"quantity\":2,\"issuedTo\":\"Maintenance\",\"purpose\":\"Updated demo issue\"}" }, "url": "{{baseUrl}}/api/stock-issues/{{issueId}}" }
+        },
+        {
+          "name": "Reject issue above available stock",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Rejected for insufficient stock', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"issueNumber\":\"DEMO-ISS-02\",\"itemId\":{{itemId}},\"warehouseId\":{{warehouseId}},\"issueDate\":\"2026-01-15\",\"quantity\":99999,\"issuedTo\":\"Maintenance\",\"purpose\":\"Expected rejection\"}" }, "url": "{{baseUrl}}/api/stock-issues" }
+        },
+        {
+          "name": "Create completed transfer",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created transfer', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('transferId', pm.response.json().transferId);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"transferNumber\":\"DEMO-TRF-01\",\"itemId\":{{itemId}},\"fromWarehouseId\":{{warehouseId}},\"toWarehouseId\":{{destinationWarehouseId}},\"transferDate\":\"2026-01-15\",\"quantity\":5,\"status\":\"COMPLETED\"}" }, "url": "{{baseUrl}}/api/stock-transfers" }
+        },
+        { "name": "Read created transfer", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-transfers/{{transferId}}" } },
+        {
+          "name": "Update completed transfer to 6 pcs",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"transferNumber\":\"DEMO-TRF-01\",\"itemId\":{{itemId}},\"fromWarehouseId\":{{warehouseId}},\"toWarehouseId\":{{destinationWarehouseId}},\"transferDate\":\"2026-01-15\",\"quantity\":6,\"status\":\"COMPLETED\"}" }, "url": "{{baseUrl}}/api/stock-transfers/{{transferId}}" }
+        },
+        {
+          "name": "Verify balances after create and update",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const rows = pm.response.json();",
+            "const itemId = Number(pm.collectionVariables.get('itemId'));",
+            "const sourceId = Number(pm.collectionVariables.get('warehouseId'));",
+            "const destinationId = Number(pm.collectionVariables.get('destinationWarehouseId'));",
+            "const source = rows.find(row => row.itemId === itemId && row.warehouseId === sourceId);",
+            "const destination = rows.find(row => row.itemId === itemId && row.warehouseId === destinationId);",
+            "pm.test('Edited receipt, issue and completed transfer recalculate both balances', () => {",
+            "  pm.expect(source).to.exist;",
+            "  pm.expect(destination).to.exist;",
+            "  if (source && destination) {",
+            "    pm.expect(Number(source.quantity)).to.eql(93);",
+            "    pm.expect(Number(destination.quantity)).to.eql(6);",
+            "  }",
+            "});"
+          ], "type": "text/javascript" } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/balances" }
+        },
+        { "name": "List receipts", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-receipts" } },
+        { "name": "List issues", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-issues" } },
+        { "name": "List transfers", "request": { "method": "GET", "url": "{{baseUrl}}/api/stock-transfers" } },
+        {
+          "name": "Delete issue (reverses stock effect)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted issue', () => pm.response.to.have.status(204));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/stock-issues/{{issueId}}" }
+        },
+        {
+          "name": "Delete transfer (reverses both warehouse effects)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted transfer', () => pm.response.to.have.status(204));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/stock-transfers/{{transferId}}" }
+        },
+        {
+          "name": "Delete receipt",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted receipt', () => pm.response.to.have.status(204));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/stock-receipts/{{receiptId}}" }
+        },
+        {
+          "name": "Verify balances after deleting movements",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const rows = pm.response.json();",
+            "const itemId = Number(pm.collectionVariables.get('itemId'));",
+            "const sourceId = Number(pm.collectionVariables.get('warehouseId'));",
+            "const destinationId = Number(pm.collectionVariables.get('destinationWarehouseId'));",
+            "const source = rows.find(row => row.itemId === itemId && row.warehouseId === sourceId);",
+            "const destination = rows.find(row => row.itemId === itemId && row.warehouseId === destinationId);",
+            "pm.test('Deleting issue, transfer and receipt restores both balances to zero', () => {",
+            "  pm.expect(source).to.exist;",
+            "  pm.expect(destination).to.exist;",
+            "  if (source && destination) {",
+            "    pm.expect(Number(source.quantity)).to.eql(0);",
+            "    pm.expect(Number(destination.quantity)).to.eql(0);",
+            "  }",
+            "});"
+          ], "type": "text/javascript" } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/balances" }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete source warehouse",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted source warehouse', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/warehouses/{{warehouseId}}" }
+        },
+        {
+          "name": "Delete destination warehouse",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted destination warehouse', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/warehouses/{{destinationWarehouseId}}" }
+        },
+        {
+          "name": "Delete item",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Deleted item', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/items/{{itemId}}" }
+        }
+      ]
+    }
+  ]
+}
